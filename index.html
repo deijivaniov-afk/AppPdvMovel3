@@ -1,0 +1,167 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+        <meta name="camera" content="yes">
+    
+    <title>PDV Móvel</title>
+    <link rel="stylesheet" href="style.css">
+    <title>PDV Mobile | Leitor de Códigos</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="theme-color" content="#1a4a6f">
+</head>
+<body>
+<div class="pdv-container">
+  <button id="btnAtivarCamera">📷 Ativar Câmera</button>
+   <video id="videoCamera" autoplay playsinline style="width: 100%; display: none;"></video>
+    <!-- LEITOR OCUPA TODA LARGURA -->
+    <div class="scanner-full">
+        <div id="full-reader"></div>
+    </div>
+
+    <!-- Abas Principais -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="vendas">🛒 Vendas</button>
+        <button class="tab-btn" data-tab="produtos">📦 Produtos</button>
+        <button class="tab-btn" data-tab="relatorios">📊 Relatórios</button>
+        <button class="tab-btn" data-tab="config">⚙️ Config</button>
+    </div>
+
+    <!-- Aba Vendas -->
+    <div id="tab-vendas" class="tab-content active">
+        <div class="carrinho-section">
+            <div class="cart-header">
+                <div class="section-title">
+                    <span>🛒</span> Carrinho
+                    <span id="cartCount" class="badge">0</span>
+                </div>
+                <button id="clearCartBtn" class="btn-icon-danger" title="Limpar carrinho">🗑️</button>
+            </div>
+            
+            <div id="cartItemsContainer" class="cart-items">
+                <div class="empty-state">
+                    <span>🛍️</span>
+                    <p>Nenhum produto</p>
+                    <small>Escaneie um código</small>
+                </div>
+            </div>
+            
+            <div id="cartTotal" class="cart-total">
+                <div>
+                    <span class="total-label">TOTAL</span>
+                    <span id="totalItems" class="total-items">0 itens</span>
+                </div>
+                <strong id="totalAmount">R$ 0,00</strong>
+            </div>
+            
+            <button id="finalizarVendaBtn" class="btn-checkout">✅ FINALIZAR VENDA</button>
+        </div>
+        
+        <div class="ultimas-vendas">
+            <div class="section-title">
+                <span>🕐</span> Últimas Vendas
+            </div>
+            <div id="ultimasVendasList" class="ultimas-vendas-list"></div>
+        </div>
+    </div>
+
+    <!-- Aba Produtos -->
+    <div id="tab-produtos" class="tab-content">
+        <div class="gestao-section">
+            <div class="section-title">
+                <span>📦</span> Produtos
+            </div>
+            
+            <div class="produto-form">
+                <div class="form-row">
+                    <input type="text" id="prodNome" class="form-input" placeholder="Nome do produto *">
+                </div>
+                <div class="form-row two-cols">
+                    <input type="number" id="prodPreco" class="form-input" placeholder="Preço (R$) *" step="0.01">
+                    <input type="number" id="prodStock" class="form-input" placeholder="Estoque" step="1" value="0">
+                </div>
+                <div class="form-row">
+                    <input type="text" id="prodBarcode" class="form-input" placeholder="Código de barras *">
+                </div>
+                <div class="form-actions">
+                    <button id="addProductBtn" class="btn-primary">➕ Adicionar</button>
+                    <button id="cancelEditBtn" class="btn-secondary" style="display: none;">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchProdutoGestao" class="search-input" placeholder="🔍 Buscar...">
+                <span id="totalStockInfo" class="stock-badge"></span>
+                <button id="exportProductsBtn" class="btn-icon-small" title="Exportar">📤</button>
+                <button id="importProductsBtn" class="btn-icon-small" title="Importar CSV">📥</button>
+            </div>
+            
+            <div id="produtosGestaoList" class="produtos-gestao-list"></div>
+        </div>
+    </div>
+
+    <!-- Aba Relatórios -->
+    <div id="tab-relatorios" class="tab-content">
+        <div class="relatorios-section">
+            <div class="section-title">
+                <span>📊</span> Dashboard
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">💰</div><div><div class="stat-label">Faturamento</div><div class="stat-value" id="statFaturamento">R$ 0,00</div></div></div>
+                <div class="stat-card"><div class="stat-icon">📦</div><div><div class="stat-label">Vendas</div><div class="stat-value" id="statTotalVendas">0</div></div></div>
+                <div class="stat-card"><div class="stat-icon">🛒</div><div><div class="stat-label">Itens</div><div class="stat-value" id="statItensVendidos">0</div></div></div>
+                <div class="stat-card"><div class="stat-icon">⭐</div><div><div class="stat-label">Ticket Médio</div><div class="stat-value" id="statTicketMedio">R$ 0,00</div></div></div>
+                <div class="stat-card"><div class="stat-icon">📈</div><div><div class="stat-label">Melhor Dia</div><div class="stat-value" id="statMelhorDia">-</div></div></div>
+                <div class="stat-card"><div class="stat-icon">🔥</div><div><div class="stat-label">Produto Top</div><div class="stat-value" id="statProdutoTop">-</div></div></div>
+            </div>
+
+            <div class="filtros-relatorio">
+                <input type="date" id="filtroDataInicio" class="form-input">
+                <input type="date" id="filtroDataFim" class="form-input">
+                <button id="aplicarFiltroBtn" class="btn-primary">Filtrar</button>
+                <button id="limparFiltroBtn" class="btn-secondary">Limpar</button>
+            </div>
+
+            <div id="graficoVendas" class="grafico-container">
+                <div class="empty-state">Selecione um período</div>
+            </div>
+
+            <div class="vendas-filtradas-header">
+                <span>📋 Vendas no período</span>
+                <button id="exportRelatorioBtn" class="btn-icon-small" title="Exportar">📤</button>
+            </div>
+            <div id="vendasFiltradasList" class="vendas-filtradas-list"></div>
+        </div>
+    </div>
+
+    <!-- Aba Configurações -->
+    <div id="tab-config" class="tab-content">
+        <div class="config-section" style="overflow-y: auto;">
+            <div class="section-title"><span>⚙️</span> Configurações</div>
+            <div class="config-group"><h4>📷 Scanner</h4><div class="config-actions"><button id="resetScannerBtn" class="btn-primary">🔄 Reiniciar Scanner</button></div></div>
+            <div class="config-group"><h4>💾 Backup</h4><div class="config-actions"><button id="backupBtn" class="btn-primary">📥 Backup</button><label for="restoreFileInput" class="btn-secondary">📤 Restaurar</label><input type="file" id="restoreFileInput" accept=".json" style="display: none;"></div></div>
+            <div class="config-group"><h4>🖨️ Cupom Fiscal</h4><div class="config-actions"><button id="configurarLojaBtn" class="btn-primary">🏪 Configurar Loja</button></div></div>
+            <div class="config-group"><h4>📦 Produtos em Lote</h4><div class="config-actions"><label for="csvFileInput" class="btn-primary">📄 Importar CSV</label><input type="file" id="csvFileInput" accept=".csv,.txt" style="display: none;"></div></div>
+            <div class="config-group"><h4>🗑️ Gerenciamento</h4><div class="config-actions"><button id="clearAllProductsBtn" class="btn-danger">Limpar Produtos</button><button id="clearAllHistoryBtn" class="btn-danger">Limpar Histórico</button><button id="resetSystemBtn" class="btn-danger">Resetar Sistema</button></div></div>
+            <div class="config-group"><h4>ℹ️ Sobre</h4><p class="about-text"><strong>PDV Mobile</strong><br>Leitor de códigos de barras<br>Dados salvos localmente</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modais -->
+<div id="modalConfigLoja" class="modal" style="display: none;"><div class="modal-content"><h3>🏪 Dados da Loja</h3><input type="text" id="lojaNome" class="form-input" placeholder="Nome da loja" style="margin-bottom:8px;"><input type="text" id="lojaEndereco" class="form-input" placeholder="Endereço" style="margin-bottom:8px;"><input type="text" id="lojaDocumento" class="form-input" placeholder="CNPJ/CPF" style="margin-bottom:8px;"><input type="text" id="lojaTelefone" class="form-input" placeholder="Telefone" style="margin-bottom:8px;"><div class="modal-buttons"><button id="salvarLojaBtn" class="btn-primary">Salvar</button><button id="cancelarLojaBtn" class="btn-secondary">Cancelar</button></div></div></div>
+<div id="modalCupom" class="modal" style="display: none;"><div class="modal-content" style="max-width: 340px;"><div id="cupomContent" class="cupom-preview"><div class="cupom-header"><div class="cupom-title">CUPOM FISCAL</div><div id="cupomLojaNome" class="cupom-loja">PDV MOBILE</div><div id="cupomLojaEndereco" class="cupom-endereco">---</div><div id="cupomLojaDoc" class="cupom-doc">---</div><div class="cupom-divider">----------------------</div></div><div class="cupom-body"><div class="cupom-venda-info"><span>VENDA Nº: <span id="cupomVendaId">---</span></span><span>DATA: <span id="cupomData">---</span></span></div><div class="cupom-divider">----------------------</div><div class="cupom-items" id="cupomItemsList"></div><div class="cupom-divider">----------------------</div><div class="cupom-total"><strong>TOTAL: <span id="cupomTotal">R$ 0,00</span></strong></div><div class="cupom-itens-count"><span>Itens: <span id="cupomItensCount">0</span></span></div></div><div class="cupom-footer"><div class="cupom-divider">----------------------</div><div class="cupom-obrigado">OBRIGADO!</div><div class="cupom-volte-sempre">VOLTE SEMPRE</div></div></div><div class="modal-buttons"><button id="salvarCupomBtn" class="btn-primary">💾 Salvar Imagem</button><button id="fecharCupomBtn" class="btn-secondary">Fechar</button></div></div></div>
+<div id="toastMsg" class="toast"></div>
+<div id="modalConfirm" class="modal" style="display: none;"><div class="modal-content"><p id="modalMessage"></p><div class="modal-buttons"><button id="modalConfirmBtn" class="btn-primary">Confirmar</button><button id="modalCancelBtn" class="btn-secondary">Cancelar</button></div></div></div>
+<div id="modalCadastroRapido" class="modal" style="display: none;"><div class="modal-content"><p id="modalCadastroMessage" style="margin-bottom:12px;">📦 Produto não cadastrado</p><input type="text" id="cadastroRapidoNome" class="form-input" placeholder="Nome" style="margin-bottom:8px;"><div class="two-cols" style="display:flex;gap:8px;margin-bottom:8px;"><input type="number" id="cadastroRapidoPreco" class="form-input" placeholder="Preço R$ *" step="0.01"><input type="number" id="cadastroRapidoStock" class="form-input" placeholder="Estoque" step="1" value="1"></div><div class="modal-buttons"><button id="cadastroRapidoConfirmBtn" class="btn-primary">✅ Cadastrar</button><button id="cadastroRapidoCancelBtn" class="btn-secondary">Cancelar</button></div></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
